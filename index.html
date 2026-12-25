@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lamaran Admin — Molucas City Roleplay</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter','Segoe UI',system-ui,sans-serif; }
+  :root {
+    --bg1:#05060f;
+    --bg2:#0a0e27;
+    --glass:rgba(255,255,255,0.045);
+    --glass-strong:rgba(255,255,255,0.08);
+    --border:rgba(255,255,255,0.10);
+    --border-hi:rgba(0,212,255,0.45);
+    --accent:#00d4ff;
+    --accent2:#7b2ff7;
+    --accent3:#ff3b9d;
+    --text:#e6edf3;
+    --muted:#8b95a5;
+    --ok:#22e39a;
+    --err:#ff4d6d;
+    --shadow:0 30px 80px rgba(0,0,0,0.65);
+  }
+  html, body { height:100%; }
+  body {
+    background:
+      radial-gradient(1200px 700px at 12% 8%, #17205a 0%, transparent 55%),
+      radial-gradient(900px 600px at 88% 92%, #3a1060 0%, transparent 55%),
+      radial-gradient(700px 500px at 50% 50%, #0b1230 0%, transparent 70%),
+      var(--bg1);
+    min-height:100vh;
+    display:flex; justify-content:center; align-items:center;
+    padding:28px 18px;
+    color:var(--text);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.008) 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay;
+  }
+  body::after {
+    content:'';
+    position:fixed; inset:-40%; pointer-events:none; z-index:0;
+    background: conic-gradient(from 0deg at 50% 50%,
+      rgba(0,212,255,0.05), rgba(123,47,247,0.05), rgba(255,59,157,0.05), rgba(0,212,255,0.05));
+    animation: slowspin 28s linear infinite;
+    filter: blur(80px);
+  }
+  @keyframes slowspin { to { transform:rotate(360deg); } }
+
+  .container {
+    position:relative; z-index:2;
+    width:100%; max-width:860px;
+    background: var(--glass);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border:1px solid var(--border);
+    border-radius:26px;
+    padding:40px 38px;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: fadeUp 0.6s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes fadeUp { from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:translateY(0);} }
+
+  .header { text-align:center; margin-bottom:26px; }
+  .brand-mark {
+    width:64px; height:64px; margin:0 auto 14px;
+    border-radius:18px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.18), rgba(123,47,247,0.18));
+    border:1px solid var(--border-hi);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 0 40px rgba(0,212,255,0.25), inset 0 0 20px rgba(123,47,247,0.15);
+    position:relative;
+    overflow:hidden;
+  }
+  .brand-mark::before {
+    content:''; position:absolute; inset:-40%;
+    background: conic-gradient(from 0deg, transparent, rgba(0,212,255,0.5), transparent 40%);
+    animation: slowspin 4s linear infinite;
+  }
+  .brand-mark svg { position:relative; z-index:1; width:32px; height:32px; }
+  .badge {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:7px 16px; border-radius:999px;
+    background: linear-gradient(90deg, rgba(0,212,255,0.12), rgba(123,47,247,0.12));
+    border:1px solid rgba(0,212,255,0.28);
+    font-size:11px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase;
+    color:var(--accent); margin-bottom:14px;
+  }
+  .badge .dot {
+    width:6px; height:6px; border-radius:50%;
+    background:var(--ok); box-shadow:0 0 10px var(--ok);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity:.4; transform:scale(.8); } }
+  h1 {
+    font-size:30px; font-weight:800; letter-spacing:-0.6px; line-height:1.15;
+    background: linear-gradient(90deg, #00d4ff, #7b2ff7, #ff3b9d);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-size:220% auto; animation: shine 3.5s linear infinite;
+  }
+  @keyframes shine { to { background-position:220% center; } }
+  .sub { color:var(--muted); font-size:13px; margin-top:8px; line-height:1.5; }
+
+  .progress {
+    display:flex; gap:8px; margin:26px 0 14px;
+  }
+  .step-dot {
+    flex:1; height:6px; border-radius:999px;
+    background:rgba(255,255,255,0.07);
+    position:relative; overflow:hidden; transition:0.4s;
+  }
+  .step-dot::after {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transform-origin:left;
+    transition: transform 0.6s cubic-bezier(.2,.8,.2,1);
+  }
+  .step-dot.active::after { transform:scaleX(1); }
+  .step-dot.done::after { transform:scaleX(1); background: linear-gradient(90deg, var(--ok), var(--accent)); }
+
+  .step-indicator {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:22px; padding:0 2px;
+    font-size:12px; color:var(--muted);
+  }
+  .step-indicator .step-name {
+    font-weight:700; color:var(--accent); font-size:13px;
+    letter-spacing:.3px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .step-indicator .step-name svg { width:14px; height:14px; }
+  .step-indicator .step-num {
+    font-weight:700; font-size:12px;
+    padding:4px 10px; border-radius:999px;
+    background: var(--glass-strong); border:1px solid var(--border);
+  }
+
+  .page { display:none; animation: slideIn 0.45s cubic-bezier(.2,.8,.2,1); }
+  .page.active { display:block; }
+  @keyframes slideIn { from{opacity:0; transform:translateX(18px);} to{opacity:1; transform:translateX(0);} }
+
+  .page-title {
+    font-size:19px; font-weight:700; margin-bottom:6px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .page-title .icon-box {
+    width:34px; height:34px; border-radius:10px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.16), rgba(123,47,247,0.16));
+    border:1px solid var(--border-hi);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .page-title .icon-box svg { width:16px; height:16px; }
+  .page-desc { font-size:13px; color:var(--muted); margin-bottom:22px; line-height:1.5; }
+
+  .field { margin-bottom:16px; }
+  .field label {
+    display:flex; align-items:center; gap:8px;
+    font-weight:600; font-size:13px; margin-bottom:8px; color:#c9d1d9;
+    letter-spacing:.2px;
+  }
+  .field label svg { width:14px; height:14px; opacity:.85; }
+  .field label .req { color:var(--err); margin-left:2px; font-weight:700; }
+  input, textarea, select {
+    width:100%; padding:13px 15px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:rgba(0,0,0,0.28);
+    color:var(--text); font-size:14px; outline:none;
+    transition:0.25s cubic-bezier(.2,.8,.2,1);
+    font-family:inherit;
+    backdrop-filter: blur(6px);
+  }
+  input::placeholder, textarea::placeholder { color:rgba(255,255,255,0.28); }
+  input:focus, textarea:focus, select:focus {
+    border-color:var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.14), 0 0 24px rgba(0,212,255,0.12);
+    background:rgba(0,0,0,0.42);
+  }
+  textarea { resize:vertical; min-height:86px; line-height:1.5; }
+  select { cursor:pointer; }
+  select option { background:#0a0e27; color:#fff; }
+
+  .radio-group { display:flex; gap:12px; }
+  .radio-group label {
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:13px 12px; border-radius:12px;
+    border:1px solid var(--border);
+    background:rgba(0,0,0,0.22);
+    cursor:pointer; transition:0.22s; font-weight:600; font-size:13px;
+    margin-bottom:0;
+  }
+  .radio-group input { display:none; }
+  .radio-group label:hover { border-color:rgba(0,212,255,0.35); background:rgba(0,212,255,0.06); }
+  .radio-group label:has(input:checked) {
+    border-color:var(--accent);
+    background:rgba(0,212,255,0.12);
+    box-shadow: 0 0 20px rgba(0,212,255,0.15), inset 0 0 12px rgba(0,212,255,0.08);
+  }
+  .radio-group label:has(input:checked) span { color:var(--accent); }
+
+  .question-card {
+    position:relative;
+    background:rgba(0,0,0,0.24);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 18px 16px 22px;
+    margin-bottom:16px;
+    backdrop-filter: blur(10px);
+    transition:0.25s;
+  }
+  .question-card::before {
+    content:''; position:absolute; left:0; top:14px; bottom:14px;
+    width:3px; border-radius:0 3px 3px 0;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+  }
+  .question-card:hover { border-color:rgba(0,212,255,0.25); }
+  .question-card .q-title {
+    font-weight:700; font-size:14px; margin-bottom:10px; line-height:1.55;
+    display:flex; align-items:flex-start; gap:10px;
+  }
+  .question-card .q-num {
+    flex-shrink:0;
+    width:24px; height:24px; line-height:24px; text-align:center;
+    border-radius:7px; font-size:11px; font-weight:800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color:#fff;
+    box-shadow: 0 4px 12px rgba(123,47,247,0.35);
+  }
+
+  .btn-row { display:flex; gap:12px; margin-top:26px; }
+  button {
+    padding:14px 22px; border:none; border-radius:12px;
+    font-weight:700; font-size:14px; cursor:pointer;
+    transition:0.25s cubic-bezier(.2,.8,.2,1);
+    font-family:inherit;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  }
+  button svg { width:15px; height:15px; }
+  .btn-primary {
+    flex:1;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color:#fff;
+    box-shadow: 0 8px 24px rgba(123,47,247,0.35);
+  }
+  .btn-primary:hover {
+    transform:translateY(-2px);
+    box-shadow: 0 14px 32px rgba(123,47,247,0.5);
+  }
+  .btn-primary:active { transform:translateY(0); }
+  .btn-secondary {
+    background:rgba(255,255,255,0.06);
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  .btn-secondary:hover { background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); }
+  button:disabled { opacity:0.5; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  .status {
+    margin-top:16px; padding:14px; border-radius:12px;
+    font-size:13px; text-align:center; font-weight:600;
+    backdrop-filter: blur(8px);
+  }
+  .status.ok { background:rgba(34,227,154,0.12); color:var(--ok); border:1px solid rgba(34,227,154,0.3); }
+  .status.err { background:rgba(255,77,109,0.12); color:var(--err); border:1px solid rgba(255,77,109,0.3); }
+  .hidden { display:none !important; }
+
+  .success-screen { text-align:center; padding:34px 10px; }
+  .success-screen .icon-wrap {
+    width:88px; height:88px; margin:0 auto 18px;
+    border-radius:24px;
+    background: linear-gradient(135deg, rgba(34,227,154,0.18), rgba(0,212,255,0.18));
+    border:1px solid rgba(34,227,154,0.4);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 0 50px rgba(34,227,154,0.28), inset 0 0 24px rgba(34,227,154,0.12);
+    animation: pop 0.6s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes pop { 0%{transform:scale(0);} 70%{transform:scale(1.12);} 100%{transform:scale(1);} }
+  .success-screen .icon-wrap svg { width:42px; height:42px; }
+  .success-screen h2 { font-size:23px; margin-bottom:10px; color:var(--ok); font-weight:800; }
+  .success-screen p { color:var(--muted); font-size:14px; line-height:1.65; max-width:460px; margin:0 auto; }
+
+  @media (max-width:620px) {
+    .container { padding:28px 20px; border-radius:20px; }
+    h1 { font-size:22px; }
+    .radio-group { flex-direction:column; }
+    .btn-row { flex-direction:column-reverse; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="url(#g1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00d4ff"/>
+            <stop offset="100%" stop-color="#7b2ff7"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 2L3 7l9 5 9-5-9-5z"/>
+        <path d="M3 17l9 5 9-5"/>
+        <path d="M3 12l9 5 9-5"/>
+      </svg>
+    </div>
+    <div class="badge"><span class="dot"></span>Molucas City Roleplay</div>
+    <h1>Formulir Lamaran Admin</h1>
+    <p class="sub">Isi dengan jujur dan lengkap. Hasil review akan dikirim ke DM Discord kamu.</p>
+  </div>
+
+  <div class="progress" id="progress">
+    <div class="step-dot active" data-step="1"></div>
+    <div class="step-dot" data-step="2"></div>
+    <div class="step-dot" data-step="3"></div>
+    <div class="step-dot" data-step="4"></div>
+  </div>
+  <div class="step-indicator">
+    <span class="step-name" id="stepName">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Identitas Diri
+    </span>
+    <span class="step-num" id="stepNum">Step 1 / 4</span>
+  </div>
+
+  <form id="form">
+
+    <!-- STEP 1 -->
+    <div class="page active" data-page="1">
+      <div class="page-title">
+        <span class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="url(#g1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        Identitas Diri
+      </div>
+      <p class="page-desc">Data ini akan kami gunakan untuk verifikasi lamaran kamu.</p>
+
+      <div class="field">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+          Nama UCP <span class="req">*</span>
+        </label>
+        <input type="text" id="ucp" required placeholder="Budi_Santoso">
+      </div>
+
+      <div class="field">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          Nama IC (In-Character) <span class="req">*</span>
+        </label>
+        <input type="text" id="namaIC" required placeholder="Budi Santoso">
+      </div>
+
+      <div class="field">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Asal Tinggal (OOC) <span class="req">*</span>
+        </label>
+        <input type="text" id="asal" required placeholder="Jakarta, Indonesia">
+      </div>
+
+      <div class="field">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v16"/></svg>
+          Nama Asli (OOC) <span class="req">*</span>
+        </label>
+        <input type="text" id="namaAsli" required placeholder="Budi Santoso">
+      </div>
+
+      <div class="field">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          ID Discord / Tag <span class="req">*</span>
+        </label>
+        <input type="text" id="discord" required placeholder="budi_123 atau budi#1234">
+      </div>
+
+      <div class="field">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Umur <span class="req">*</span>
+        </label>
+        <input type="number" id="umur" required min="10" max="60" placeholder="18">
+      </div>
+
+      <div class="field">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          Pernah menjadi Admin di server lain? <span class="req">*</span>
+        </label>
+        <div class="radio-group">
+          <label><input type="radio" name="pernahAdmin" value="Ya" required><span>Ya</span></label>
+          <label><input type="radio" name="pernahAdmin" value="Tidak"><span>Tidak</span></label>
+        </div>
+      </div>
+
+      <div class="field hidden" id="serverLamaField">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1"/></svg>
+          Jika Ya, sebutkan server & jabatannya
+        </label>
+        <textarea id="serverLama" placeholder="Contoh: SA-MP Server XYZ (Admin Level 2), JGRP (Moderator)"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="nextPage(2)">
+          Selanjutnya
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="page" data-page="2">
+      <div class="page-title">
+        <span class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="url(#g1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
+        </span>
+        Pengetahuan & Pengalaman
+      </div>
+      <p class="page-desc">Jawab sesuai pengetahuanmu tentang SA-MP dan roleplay.</p>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">1</span>Sebutkan command admin yang anda ketahui!</div>
+        <textarea id="q1" required placeholder="Contoh: /kick, /ban, /jail, /warn, ..."></textarea>
+      </div>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">2</span>Sebutkan command warga yang anda ketahui!</div>
+        <textarea id="q2" required placeholder="Contoh: /me, /do, /b, /pm, /stats, ..."></textarea>
+      </div>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">3</span>Apa yang kamu pahami tentang rules server dan roleplay?</div>
+        <textarea id="q3" required placeholder="Jelaskan pemahamanmu tentang rules dan roleplay..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="prevPage(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Kembali
+        </button>
+        <button type="button" class="btn-primary" onclick="nextPage(3)">
+          Selanjutnya
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="page" data-page="3">
+      <div class="page-title">
+        <span class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="url(#g1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </span>
+        Visi, Misi & Kontribusi
+      </div>
+      <p class="page-desc">Ceritakan rencana dan kontribusimu untuk Molucas City Roleplay.</p>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">1</span>Apa yang akan kamu lakukan jika kamu menjadi admin?</div>
+        <textarea id="q4" required placeholder="Tulis visi kamu sebagai admin..."></textarea>
+      </div>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">2</span>Apa misi Anda yang akan dilakukan saat menjadi admin?</div>
+        <textarea id="q5" required placeholder="Tulis misi-misi kamu..."></textarea>
+      </div>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">3</span>Apa kontribusi yang bisa kamu berikan untuk Molucas City Roleplay?</div>
+        <textarea id="q6" required placeholder="Tulis kontribusi nyata yang bisa kamu berikan..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="prevPage(2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Kembali
+        </button>
+        <button type="button" class="btn-primary" onclick="nextPage(4)">
+          Selanjutnya
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="page" data-page="4">
+      <div class="page-title">
+        <span class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="url(#g1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </span>
+        Komitmen Calon Admin
+      </div>
+      <p class="page-desc">Ini adalah tahap akhir. Pastikan jawabanmu serius.</p>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">1</span>Mengapa kami harus menerima kamu sebagai admin?</div>
+        <textarea id="q7" required placeholder="Jelaskan alasan kuat mengapa kamu layak..."></textarea>
+      </div>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">2</span>Kapan kamu biasanya aktif?</div>
+        <textarea id="q8" required placeholder="Contoh: Setiap hari 19.00 - 23.00 WIB"></textarea>
+      </div>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">3</span>Apakah kamu bersedia menaati peraturan staff dan tidak menyalahgunakan wewenang sebagai admin?</div>
+        <div class="radio-group" style="margin-top:10px;">
+          <label><input type="radio" name="komitmen" value="Ya, bersedia" required><span>Ya, bersedia</span></label>
+          <label><input type="radio" name="komitmen" value="Tidak"><span>Tidak</span></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="q-title"><span class="q-num">4</span>Pesan tambahan (operasional)</div>
+        <textarea id="q9" placeholder="Opsional — pesan tambahan untuk staff..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="prevPage(3)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Kembali
+        </button>
+        <button type="submit" class="btn-primary" id="submitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          Kirim Lamaran
+        </button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="page" data-page="5">
+      <div class="success-screen">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22e39a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <h2>Lamaran Terkirim</h2>
+        <p>Terima kasih sudah melamar sebagai admin di <b>Molucas City Roleplay</b>.<br>Hasil review akan dikirim ke <b>DM Discord</b> kamu setelah staff selesai mengoreksi.</p>
+      </div>
+    </div>
+
+    <div id="status" class="status hidden"></div>
+  </form>
+</div>
+
+<script>
+/* ================== KONFIGURASI ================== */
+const DISCORD_WEBHOOK = "ISI_WEBHOOK_DISCORD_KAMU_DI_SINI";
+const SERVER_NAME = "Molucas City Roleplay";
+
+/* ================== NAVIGASI ================== */
+let currentPage = 1;
+const stepNames = {
+  1: "Identitas Diri",
+  2: "Pengetahuan & Pengalaman",
+  3: "Visi, Misi & Kontribusi",
+  4: "Komitmen Calon Admin"
+};
+const stepIcons = {
+  1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>',
+  3: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+  4: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>'
+};
+
+function updateProgress() {
+  document.querySelectorAll('.step-dot').forEach(dot => {
+    const s = parseInt(dot.dataset.step);
+    dot.classList.remove('active','done');
+    if (s < currentPage) dot.classList.add('done');
+    else if (s === currentPage) dot.classList.add('active');
+  });
+  const nameEl = document.getElementById('stepName');
+  if (stepNames[currentPage]) {
+    nameEl.innerHTML = (stepIcons[currentPage] || '') + stepNames[currentPage];
+    document.getElementById('stepNum').textContent = `Step ${currentPage} / 4`;
+  } else {
+    nameEl.innerHTML = "Selesai";
+    document.getElementById('stepNum').textContent = "Terkirim";
+  }
+}
+
+function nextPage(target) {
+  if (!validatePage(currentPage)) return;
+  document.querySelector(`.page[data-page="${currentPage}"]`).classList.remove('active');
+  currentPage = target;
+  document.querySelector(`.page[data-page="${currentPage}"]`).classList.add('active');
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function prevPage(target) {
+  document.querySelector(`.page[data-page="${currentPage}"]`).classList.remove('active');
+  currentPage = target;
+  document.querySelector(`.page[data-page="${currentPage}"]`).classList.add('active');
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function validatePage(page) {
+  const pageEl = document.querySelector(`.page[data-page="${page}"]`);
+  const inputs = pageEl.querySelectorAll('input[required], textarea[required], select[required]');
+  let valid = true;
+  inputs.forEach(el => {
+    if (el.type === 'radio') {
+      const group = pageEl.querySelectorAll(`input[name="${el.name}"]:checked`);
+      if (group.length === 0) valid = false;
+    } else if (!el.value.trim()) {
+      valid = false;
+      el.style.borderColor = 'var(--err)';
+      setTimeout(() => el.style.borderColor = '', 2000);
+    }
+  });
+  if (!valid) {
+    const status = document.getElementById('status');
+    status.className = 'status err';
+    status.textContent = 'Mohon lengkapi semua field yang wajib diisi.';
+    status.classList.remove('hidden');
+    setTimeout(() => status.classList.add('hidden'), 3000);
+  }
+  return valid;
+}
+
+document.querySelectorAll('input[name="pernahAdmin"]').forEach(r => {
+  r.addEventListener('change', (e) => {
+    const field = document.getElementById('serverLamaField');
+    if (e.target.value === 'Ya') field.classList.remove('hidden');
+    else field.classList.add('hidden');
+  });
+});
+
+/* ================== SUBMIT ================== */
+document.getElementById('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!validatePage(4)) return;
+
+  const btn = document.getElementById('submitBtn');
+  const status = document.getElementById('status');
+  btn.disabled = true;
+  btn.innerHTML = "Mengirim...";
+
+  const data = {
+    ucp: document.getElementById('ucp').value.trim(),
+    namaIC: document.getElementById('namaIC').value.trim(),
+    asal: document.getElementById('asal').value.trim(),
+    namaAsli: document.getElementById('namaAsli').value.trim(),
+    discord: document.getElementById('discord').value.trim(),
+    umur: document.getElementById('umur').value.trim(),
+    pernahAdmin: document.querySelector('input[name="pernahAdmin"]:checked')?.value || "-",
+    serverLama: document.getElementById('serverLama').value.trim() || "-",
+    q1: document.getElementById('q1').value.trim(),
+    q2: document.getElementById('q2').value.trim(),
+    q3: document.getElementById('q3').value.trim(),
+    q4: document.getElementById('q4').value.trim(),
+    q5: document.getElementById('q5').value.trim(),
+    q6: document.getElementById('q6').value.trim(),
+    q7: document.getElementById('q7').value.trim(),
+    q8: document.getElementById('q8').value.trim(),
+    komitmen: document.querySelector('input[name="komitmen"]:checked')?.value || "-",
+    q9: document.getElementById('q9').value.trim() || "-"
+  };
+
+  const lamaranId = `MCRP-${Date.now().toString().slice(-8)}`;
+  const discordRaw = data.discord;
+
+  const payload = {
+    username: `Lamaran Admin — ${SERVER_NAME}`,
+    embeds: [
+      {
+        title: "LAMARAN ADMIN BARU",
+        description: `**ID Lamaran:** \`${lamaranId}\`\n**Server:** ${SERVER_NAME}`,
+        color: 0x7b2ff7,
+        fields: [
+          { name: "Nama UCP", value: data.ucp, inline: true },
+          { name: "Nama IC", value: data.namaIC, inline: true },
+          { name: "Asal Tinggal", value: data.asal, inline: true },
+          { name: "Nama Asli", value: data.namaAsli, inline: true },
+          { name: "Discord", value: discordRaw, inline: true },
+          { name: "Umur", value: data.umur, inline: true },
+          { name: "Pernah Admin?", value: data.pernahAdmin, inline: true },
+          { name: "Server Lama", value: data.serverLama.substring(0,1024), inline: false }
+        ],
+        footer: { text: `${SERVER_NAME} • Sistem Rekrutmen Admin` },
+        timestamp: new Date().toISOString()
+      },
+      {
+        title: "Pengetahuan & Pengalaman",
+        color: 0x00d4ff,
+        fields: [
+          { name: "1. Command Admin", value: data.q1.substring(0,1024), inline: false },
+          { name: "2. Command Warga", value: data.q2.substring(0,1024), inline: false },
+          { name: "3. Pemahaman Rules & RP", value: data.q3.substring(0,1024), inline: false }
+        ]
+      },
+      {
+        title: "Visi, Misi & Kontribusi",
+        color: 0xff3b9d,
+        fields: [
+          { name: "1. Jika jadi admin", value: data.q4.substring(0,1024), inline: false },
+          { name: "2. Misi sebagai admin", value: data.q5.substring(0,1024), inline: false },
+          { name: "3. Kontribusi untuk MCRP", value: data.q6.substring(0,1024), inline: false }
+        ]
+      },
+      {
+        title: "Komitmen Calon Admin",
+        color: 0x22e39a,
+        fields: [
+          { name: "1. Alasan diterima", value: data.q7.substring(0,1024), inline: false },
+          { name: "2. Waktu aktif", value: data.q8.substring(0,1024), inline: false },
+          { name: "3. Taat aturan staff?", value: data.komitmen, inline: false },
+          { name: "4. Pesan Tambahan", value: data.q9.substring(0,1024), inline: false }
+        ]
+      }
+    ],
+    components: [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 3,
+            label: "Terima",
+            custom_id: `admrec_accept_${lamaranId}_${discordRaw}_${data.ucp}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "Tolak",
+            custom_id: `admrec_reject_${lamaranId}_${discordRaw}_${data.ucp}`
+          }
+        ]
+      }
+    ]
+  };
+
+  try {
+    if (DISCORD_WEBHOOK.includes("ISI_WEBHOOK")) {
+      throw new Error("Webhook belum diisi!");
+    }
+    const res = await fetch(DISCORD_WEBHOOK, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("Gagal mengirim lamaran");
+
+    document.querySelector(`.page[data-page="4"]`).classList.remove('active');
+    document.querySelector(`.page[data-page="5"]`).classList.add('active');
+    document.querySelectorAll('.step-dot').forEach(d => d.classList.add('done'));
+    document.getElementById('stepName').innerHTML = "Selesai";
+    document.getElementById('stepNum').textContent = "Terkirim";
+  } catch (err) {
+    status.className = 'status err';
+    status.textContent = err.message;
+    status.classList.remove('hidden');
+    btn.disabled = false;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg> Kirim Lamaran`;
+  }
+});
+
+updateProgress();
+</script>
+</body>
+</html>
